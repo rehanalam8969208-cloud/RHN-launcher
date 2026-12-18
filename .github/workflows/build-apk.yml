@@ -1,4 +1,4 @@
-name: Build RHN Launcher APK
+name: Build RHN Launcher v2 APK
 
 on:
   push:
@@ -13,14 +13,17 @@ jobs:
       - name: 1. Checkout Repository
         uses: actions/checkout@v4
 
-      - name: 2. Locate or Unzip RHN Launcher Project
+      - name: 2. Locate or Unzip RHN Launcher v2 Project
         id: locate
         run: |
           echo "=== Repo Root Contents ==="
           ls -la
           FOUND=$(find . -maxdepth 4 -name "settings.gradle.kts" | head -n 1)
           if [ -z "$FOUND" ]; then
-            ZIP_FILE=$(find . -maxdepth 2 -type f -name "*RHN*Launcher*.zip" | sort -r | head -n 1)
+            ZIP_FILE=$(find . -maxdepth 2 -type f -name "*RHN*Launcher*v2*.zip" | sort -r | head -n 1)
+            if [ -z "$ZIP_FILE" ]; then
+              ZIP_FILE=$(find . -maxdepth 2 -type f -name "*RHN*Launcher*.zip" | sort -r | head -n 1)
+            fi
             if [ -z "$ZIP_FILE" ]; then
               ZIP_FILE=$(ls -t *.zip 2>/dev/null | head -n 1 || true)
             fi
@@ -32,7 +35,7 @@ jobs:
             fi
           fi
           if [ -z "$FOUND" ]; then
-            echo "ERROR: settings.gradle.kts not found! Please upload RHN_Launcher_Android_App.zip."
+            echo "ERROR: settings.gradle.kts not found! Please upload RHN_Launcher_v2_Android_App.zip."
             find . -maxdepth 3
             exit 1
           fi
@@ -58,6 +61,6 @@ jobs:
       - name: 6. Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: RHN-Launcher-v1-APK
+          name: RHN-Launcher-v2-APK
           path: ${{ steps.locate.outputs.project_dir }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
